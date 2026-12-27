@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="ET_BackEnd/ET_BackEnd.csproj" />
-  <Project Path="ET_Business/ET_Service.csproj" />
-  <Project Path="ET_Infrastructure/ET_Infrastructure.csproj" />
+  <Project Path="backend/ExpenseTracker.Api/ExpenseTracker.Api.csproj" />
+  <Project Path="backend/ExpenseTracker.Tests/ExpenseTracker.Tests.csproj" />
 </Solution>
