@@ -97,6 +97,21 @@ public class ExpensesController(AppDbContext db) : AppController
         return File([.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(csv.ToString())], "text/csv", "expenses.csv");
     }
 
+    /// <summary>An Excel workbook of everything the user has recorded, whatever filters are on screen.</summary>
+    [HttpGet("report")]
+    public async Task<ActionResult> Report([Required, SaneDate] DateOnly? month, CancellationToken ct)
+    {
+        // shortcut: built in memory, make it a background job if users reach tens of thousands of expenses
+        var expenses = await Apply(new()).Select(ToResponse).ToListAsync(ct);
+        if (expenses.Count == 0) return Problem("There are no expenses to export yet.", statusCode: StatusCodes.Status404NotFound);
+
+        var budgets = await db.Budgets.AsNoTracking().Include(b => b.Category)
+            .OrderByDescending(b => b.Month).ThenBy(b => b.Category.Name).ThenBy(b => b.Currency).ToListAsync(ct);
+        var start = new DateOnly(month!.Value.Year, month.Value.Month, 1);
+        return File(ExpenseReport.Build(expenses, budgets, start),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"expenses-{start:yyyy-MM}.xlsx");
+    }
+
     /// <summary>Returns null on success, otherwise the error to send.</summary>
     private async Task<ActionResult?> Save(Expense expense, ExpenseRequest request, CancellationToken ct)
     {
