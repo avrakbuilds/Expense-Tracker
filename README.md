@@ -2,27 +2,9 @@
 
 Record spending, set monthly budgets per category, and see where the money goes. Each user sees only their own data. Amounts in different currencies are never added together.
 
-This is the skeleton of the project. Features are added on top of it step by step.
-
-## Structure
-
-```
-backend/
-  ExpenseTracker.Api/       ASP.NET Core 10 API
-    Data/                   entities, database context, migrations
-    Features/               one controller per feature
-    Infrastructure/         validation, email and other shared code
-  ExpenseTracker.Tests/     API tests against a real SQL Server
-frontend/                   React, Vite, Tailwind, shadcn/ui
-  src/
-    components/             shared components, with the basic ones in ui/
-    lib/                    API client, queries and helpers
-    pages/                  one file per page
-    styles/                 theme colours and base styles
-docs/                       design
-```
-
-The frontend is based on [shadcn-admin](https://github.com/satnaing/shadcn-admin) (MIT).
+- `backend/`: ASP.NET Core 10 API, EF Core, SQL Server
+- `frontend/`: React, Vite, Tailwind, shadcn/ui (based on [shadcn-admin](https://github.com/satnaing/shadcn-admin), MIT)
+- `docs/`: design
 
 ## Run it
 
@@ -41,4 +23,47 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. In development, password reset links are written to the API's console. The API description is at https://localhost:7282/openapi/v1.json.
+
+For another SQL Server, keep the connection string out of the repository:
+
+```
+dotnet user-secrets --project backend/ExpenseTracker.Api set "ConnectionStrings:Default" "<connection string>"
+```
+
+## Test it
+
+| What | Command | Needs |
+|---|---|---|
+| API | `dotnet test` | Docker, or a server in `ET_TEST_SQL` |
+| Frontend logic | `npm test` in `frontend/` | |
+| Browser | `npm run test:e2e` in `frontend/` | `npx playwright install chromium` once, or `PW_CHANNEL=msedge` |
+
+Without Docker, in PowerShell:
+
+```
+$env:ET_TEST_SQL = 'Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True'
+dotnet test
+```
+
+Before a release, also run `dotnet list package --vulnerable --include-transitive` and `npm audit`.
+
+## Deploy to Azure App Service
+
+1. Build one package holding the API and the built frontend: `dotnet publish backend/ExpenseTracker.Api -c Release -o publish`
+2. Create an App Service, an Azure SQL database and a Key Vault. Give the App Service a managed identity with the *Key Vault Secrets User* role.
+3. Add the secrets to Key Vault: `ConnectionStrings--Default`, `Smtp--Username`, `Smtp--Password`.
+4. Set the App Service settings:
+
+   | Setting | Value |
+   |---|---|
+   | `KeyVault__Uri` | the vault's address |
+   | `App__PublicUrl` | the site's address, without a trailing slash |
+   | `Smtp__Host`, `Smtp__Port`, `Smtp__From` | your mail provider's (port defaults to 587) |
+   | `AllowedHosts` | the site's host name |
+   | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` on Linux, so HTTPS and per-address rate limits work behind the proxy |
+
+5. Update the database before each release. Production does not do this by itself: `dotnet ef migrations script --idempotent --project backend/ExpenseTracker.Api -o migrate.sql`, then run the script.
+6. Deploy the `publish` folder, turn on *HTTPS only*, and point the health check at `/health/ready`.
+
+Rate limits are counted per instance, so they loosen if you scale out.
