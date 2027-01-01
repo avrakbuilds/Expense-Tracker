@@ -1,13 +1,34 @@
 # Expense Tracker
 
-Record spending, set monthly budgets per category, and see where the money goes. Each user sees only their own data. Amounts in different currencies are never added together.
+Record spending, set monthly budgets per category, and see where the money goes. Amounts in different currencies are never added together.
 
+There are two versions. The local app in `app/` is the newer one: everyone has their own copy on their phone or PC, with no server and no login. The website and Windows app share the API in `backend/`.
+
+- `app/`: local app for phone and PC. React, Vite, data kept in the browser on the device
 - `backend/`: ASP.NET Core 10 API, EF Core, SQL Server
-- `frontend/`: React, Vite, Tailwind, shadcn/ui (based on [shadcn-admin](https://github.com/satnaing/shadcn-admin), MIT)
+- `frontend/`: the website's screens. React, Vite, Tailwind, shadcn/ui (based on [shadcn-admin](https://github.com/satnaing/shadcn-admin), MIT)
 - `desktop/`: Windows app that runs the same API and screens offline, with a SQLite file
 - `docs/`: design
 
-## Run it
+## Local app
+
+Needs Node 24.
+
+```
+cd app
+npm install
+npm run dev
+```
+
+Open http://localhost:5180. Installing and offline use work only in the built app: `npm run build`, then `npx vite preview`. Both use the same address, so they share the same data.
+
+The data belongs to one browser at one address, and is not encrypted. Clearing that browser's site data deletes it, so save backups from *Settings*. On a PC, Edge and Chrome can save one to a folder each day.
+
+To move from the website or the Windows app, open *Profile* (or *Settings*) there and choose *Save the file* under *Move to the new app*. Then restore that file in the local app's *Settings*.
+
+To publish it, put the contents of `app/dist` on any static host with HTTPS, at an address of its own, and have unknown paths serve `index.html`. `_headers` holds the security headers, for hosts that read that file. Changing the address later means moving the data with a backup.
+
+## Run the website
 
 Needs the .NET 10 SDK, Node 24 and SQL Server LocalDB. The API creates its database on first start.
 
@@ -56,8 +77,8 @@ dotnet ef migrations add <Name> --project backend/ExpenseTracker.Api --context D
 | What | Command | Needs |
 |---|---|---|
 | API | `dotnet test` | Docker, or a server in `ET_TEST_SQL` |
-| Frontend logic | `npm test` in `frontend/` | |
-| Browser | `npm run test:e2e` in `frontend/` | `npx playwright install chromium` once, or `PW_CHANNEL=msedge` |
+| Rules and storage | `npm test` in `app/` or `frontend/` | |
+| Browser | `npm run test:e2e` in `app/` or `frontend/` | `npx playwright install chromium` once, or `PW_CHANNEL=msedge` |
 
 Without Docker, in PowerShell:
 
@@ -70,7 +91,7 @@ Set it to `sqlite` to run the same tests on the desktop app's database.
 
 Before a release, also run `dotnet list package --vulnerable --include-transitive` and `npm audit`.
 
-## Deploy to Azure App Service
+## Deploy the website to Azure App Service
 
 1. Build one package holding the API and the built frontend: `dotnet publish backend/ExpenseTracker.Api -c Release -o publish`
 2. Create an App Service, an Azure SQL database and a Key Vault. Give the App Service a managed identity with the *Key Vault Secrets User* role.
