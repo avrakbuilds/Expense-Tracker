@@ -35,9 +35,11 @@ public record ResetPasswordRequest(
     [Required, StringLength(128, MinimumLength = 10)] string Password);
 
 /// <param name="Username">The email, for accounts made before usernames existed that have not chosen one.</param>
-public record UserResponse(string Username, string Email, string? DefaultCurrency)
+/// <param name="Desktop">True in the desktop app, which has no account or password to show.</param>
+public record UserResponse(string Username, string Email, string? DefaultCurrency, bool Desktop)
 {
-    public static UserResponse From(AppUser user) => new(user.UserName!, user.Email!, user.DefaultCurrency);
+    public static UserResponse From(AppUser user) =>
+        new(user.UserName!, user.Email!, user.DefaultCurrency, user.Id == DesktopOptions.UserId);
 }
 
 public class AuthController(

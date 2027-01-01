@@ -1,11 +1,12 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.Api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAccessor http)
+public class AppDbContext(DbContextOptions options, IHttpContextAccessor http)
     : IdentityUserContext<AppUser, Guid>(options)
 {
     // Read on every query: Identity can create this context before the request's user is known.
@@ -71,7 +72,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
             await SaveChangesAsync(ct);
             return true;
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 or 2601 or 2627 })
+        catch (DbUpdateException ex) when (ex.InnerException
+            is SqlException { Number: 547 or 2601 or 2627 } or SqliteException { SqliteErrorCode: 19 })
         {
             return false;
         }

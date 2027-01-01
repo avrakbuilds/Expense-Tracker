@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.MsSql;
 
 namespace ExpenseTracker.Tests;
@@ -20,6 +21,7 @@ public class ApiCollection : ICollectionFixture<ApiFixture>;
 
 /// <summary>
 /// Runs the real API on a real SQL Server: a Testcontainers one, or the server in ET_TEST_SQL when Docker is not available.
+/// ET_TEST_SQL=sqlite uses the desktop app's database instead.
 /// </summary>
 public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -28,6 +30,8 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
     private readonly string? _server = Environment.GetEnvironmentVariable("ET_TEST_SQL");
+    private readonly string _sqliteFile = Path.Combine(Path.GetTempPath(), $"expense-tracker-test-{Guid.NewGuid():N}.db");
+    private bool Sqlite => _server == "sqlite";
     private MsSqlContainer? _container;
     private string _connection = "";
 
@@ -35,6 +39,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        if (Sqlite) return;
         var server = _server;
         if (string.IsNullOrEmpty(server))
         {
@@ -52,7 +57,13 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("App:PublicUrl", "https://expenses.example");
         builder.UseSetting("RateLimits:AuthPerMinute", "100000");
         builder.UseSetting("RateLimits:RequestsPerMinute", "100000");
-        builder.ConfigureTestServices(services => services.AddSingleton<IPasswordResetSender>(Resets));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IPasswordResetSender>(Resets);
+            if (!Sqlite) return;
+            services.RemoveAll<AppDbContext>();
+            services.AddDbContext<AppDbContext, DesktopDbContext>(o => o.UseSqlite($"Data Source={_sqliteFile};Pooling=False"));
+        });
     }
 
     async Task IAsyncLifetime.DisposeAsync()

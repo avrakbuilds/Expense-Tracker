@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- dotnet publish also builds the React app and ships it in wwwroot. -->
+  <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
+    <PropertyGroup>
+      <FrontendDir>$(MSBuildThisFileDirectory)../frontend/</FrontendDir>
+    </PropertyGroup>
+    <Exec WorkingDirectory="$(FrontendDir)" Command="npm ci" />
+    <Exec WorkingDirectory="$(FrontendDir)" Command="npm run build" />
+    <ItemGroup>
+      <FrontendFile Include="$(FrontendDir)dist/**" />
+      <ResolvedFileToPublish Include="@(FrontendFile->'%(FullPath)')">
+        <RelativePath>wwwroot/%(FrontendFile.RecursiveDir)%(FrontendFile.Filename)%(FrontendFile.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+</Project>

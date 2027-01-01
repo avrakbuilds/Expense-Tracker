@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Text;
+using System.Text.RegularExpressions;
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -133,8 +134,9 @@ public class ExpensesController(AppDbContext db) : AppController
         var query = db.Expenses.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(f.Search))
         {
-            var search = f.Search.Trim();
-            query = query.Where(e => e.Note!.Contains(search) || e.Category.Name.Contains(search));
+            // Like, because Contains is case-sensitive in SQLite. The escapes make wildcards match literally.
+            var search = $"%{Regex.Replace(f.Search.Trim(), @"[\\%_\[]", @"\$0")}%";
+            query = query.Where(e => EF.Functions.Like(e.Note!, search, @"\") || EF.Functions.Like(e.Category.Name, search, @"\"));
         }
         if (f.CategoryId is { } categoryId) query = query.Where(e => e.CategoryId == categoryId);
         if (f.PaymentMethod is { } method) query = query.Where(e => e.PaymentMethod == method);
