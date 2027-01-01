@@ -111,12 +111,14 @@ export function ExpensesPage() {
   /** Changes the address, going back to page 1 unless the page itself changes. */
   const update = (changes: Record<string, string>) =>
     setParams(
-      (previous) => {
-        previous.delete('page')
+      () => {
+        // From the address itself, because the search timer can still hold an older copy of it.
+        const next = new URLSearchParams(window.location.search)
+        next.delete('page')
         for (const [key, value] of Object.entries(changes))
-          if (value && value !== ALL) previous.set(key, value)
-          else previous.delete(key)
-        return previous
+          if (value && value !== ALL) next.set(key, value)
+          else next.delete(key)
+        return next
       },
       { replace: true }
     )

@@ -120,6 +120,8 @@ public static class ApiHost
                 "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
             headers.XContentTypeOptions = "nosniff";
             headers["Referrer-Policy"] = "no-referrer";
+            // Keeps one person's expenses out of the browser cache of a shared computer.
+            if (context.Request.Path.StartsWithSegments("/api")) headers.CacheControl = "no-store";
             return next(context);
         });
         app.UseSerilogRequestLogging();

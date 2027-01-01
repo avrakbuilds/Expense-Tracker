@@ -42,6 +42,7 @@ export function ProfilePage() {
           <DefaultCurrency value={me.defaultCurrency ?? AUTOMATIC} />
           <Backup />
           <Restore />
+          <MoveToNewApp />
         </div>
       </div>
     )
@@ -58,6 +59,7 @@ export function ProfilePage() {
         </Section>
         <DefaultCurrency value={me?.defaultCurrency ?? AUTOMATIC} />
         <ChangePassword />
+        <MoveToNewApp />
         <LogoutEverywhere />
         <DeleteAccount />
       </div>
@@ -233,6 +235,21 @@ function Restore() {
         isLoading={restore.isPending}
         handleConfirm={() => file && restore.mutate(file)}
       />
+    </Section>
+  )
+}
+
+function MoveToNewApp() {
+  return (
+    <Section
+      title='Move to the new app'
+      description='Saves your expenses, categories and budgets in a file. In the new app, open Settings and restore it.'
+    >
+      <Button variant='outline' asChild>
+        <a href='/api/profile/export' download>
+          Save the file
+        </a>
+      </Button>
     </Section>
   )
 }

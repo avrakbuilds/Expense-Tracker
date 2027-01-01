@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Features;
 using Microsoft.AspNetCore.Hosting;
@@ -39,6 +40,43 @@ public class ProfileTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.BadRequest, (await user.Send(HttpMethod.Put, "/api/profile/currency", new { currency = "XYZ" })).StatusCode);
         await user.Send(HttpMethod.Put, "/api/profile/currency", new { currency = (string?)null });
         Assert.Null((await user.Get<UserResponse>("/api/auth/me")).DefaultCurrency);
+    }
+
+    [Fact]
+    public async Task Export_has_everything_of_this_user_and_nobody_else()
+    {
+        var (user, other) = (await api.NewUser(), await api.NewUser());
+        await other.AddExpense(note: "private to other");
+        var spent = await user.AddExpense(84.29m, "INR", "2026-02-28", "Transport", "=1+1 \"fuel\"");
+        await user.Send(HttpMethod.Put, "/api/profile/currency", new { currency = "INR" });
+        var thisMonth = DateTime.UtcNow.ToString("yyyy-MM");
+        foreach (var (month, amount) in new[] { ("2026-01", 100m), ("2026-02", 150m), ("2026-05", 0.01m), (thisMonth, 999_999_999_999.99m) })
+            (await user.Send(HttpMethod.Post, "/api/budgets",
+                new { categoryId = spent.CategoryId, month = $"{month}-01", currency = "INR", amount })).EnsureSuccessStatusCode();
+
+        var response = await user.Http.GetAsync("/api/profile/export");
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("private to other", text);
+        Assert.DoesNotContain(user.Email, text);
+        var data = JsonDocument.Parse(text).RootElement.GetProperty("data");
+        Assert.Equal("INR", data.GetProperty("defaultCurrency").GetString());
+        Assert.Equal(8, data.GetProperty("categories").GetArrayLength());
+
+        var expense = Assert.Single(data.GetProperty("expenses").EnumerateArray());
+        Assert.Equal(8429, expense.GetProperty("amount").GetInt64());
+        Assert.Equal("2026-02-28", expense.GetProperty("date").GetString());
+        Assert.Equal("Card", expense.GetProperty("paymentMethod").GetString());
+        Assert.Equal("=1+1 \"fuel\"", expense.GetProperty("note").GetString());
+        Assert.InRange(expense.GetProperty("createdAt").GetInt64(),
+            DateTimeOffset.UtcNow.AddMinutes(-5).ToUnixTimeMilliseconds(), DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeMilliseconds());
+
+        // Nothing stops this month's budget, which carries over.
+        Assert.Equal(
+            ["2026-01 10000", "2026-02 15000", "2026-03 ", "2026-05 1", "2026-06 ", $"{thisMonth} 99999999999999"],
+            data.GetProperty("budgets").EnumerateArray().Select(b => $"{b.GetProperty("month")} {b.GetProperty("amount")}").Order());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.Anonymous().Http.GetAsync("/api/profile/export")).StatusCode);
     }
 
     [Fact]
