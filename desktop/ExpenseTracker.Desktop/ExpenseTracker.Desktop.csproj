@@ -9,20 +9,14 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>Expense Tracker</AssemblyName>
     <RootNamespace>ExpenseTracker.Desktop</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <!-- Brings its own .NET, so nothing else has to be installed. -->
     <SelfContained>true</SelfContained>
-    <!-- The API is used as a library here, so it does not have to be self-contained too. -->
-    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <ScreensDir>$(MSBuildProjectDirectory)/../../app/</ScreensDir>
   </PropertyGroup>
-
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../../backend/ExpenseTracker.Api/ExpenseTracker.Api.csproj" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
@@ -35,6 +29,20 @@
     </ItemGroup>
   </Target>
 
-  <Import Project="../../backend/Frontend.targets" />
+  <ItemGroup>
+    <ScreenSource Include="$(ScreensDir)src/**;$(ScreensDir)public/**;$(ScreensDir)build/**;$(ScreensDir)index.html;$(ScreensDir)vite.config.ts;$(ScreensDir)package-lock.json" />
+  </ItemGroup>
+
+  <!-- Builds the React app when it changed, and puts it in the "app" folder next to the program. -->
+  <Target Name="BuildScreens" BeforeTargets="AddScreens" Inputs="@(ScreenSource)" Outputs="$(ScreensDir)dist/index.html">
+    <Exec WorkingDirectory="$(ScreensDir)" Command="npm install --no-audit --no-fund" />
+    <Exec WorkingDirectory="$(ScreensDir)" Command="npm run build" />
+  </Target>
+  <Target Name="AddScreens" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <ScreenFile Include="$(ScreensDir)dist/**" />
+      <None Include="@(ScreenFile)" TargetPath="app/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

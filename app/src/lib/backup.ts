@@ -1,6 +1,7 @@
 import { backupSchema, type Data, dueDates, MAX_EXPENSES } from './data'
 import { today } from './dates'
 import { getSetting, load, replaceAll, setSetting, toBackup } from './store'
+import { windowsBackupFolder } from './windows-app'
 
 const WEEK = 7 * 24 * 60 * 60 * 1000
 const MAX_FILE = 100 * 1024 * 1024
@@ -144,7 +145,9 @@ async function writeDaily(folder: FileSystemDirectoryHandle) {
 
 /** Writes the daily backup if something changed, then says how the backups are doing. */
 export async function backupStatus() {
-  const folder = canPickFolder ? await getSetting('folder') : undefined
+  const folder =
+    (await windowsBackupFolder) ??
+    (canPickFolder ? await getSetting('folder') : undefined)
   const unsaved = async () =>
     ((await getSetting('changedAt')) ?? 0) >
     ((await getSetting('backedUpAt')) ?? 0)

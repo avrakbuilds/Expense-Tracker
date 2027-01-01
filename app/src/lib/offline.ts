@@ -1,8 +1,11 @@
 import { toast } from 'sonner'
+import { inWindowsApp } from './windows-app'
 
 /** Keeps a copy of the app's own files, so that it opens without internet. */
 export function startOffline() {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  // The Windows app brings its files along, so a stored copy would only delay updates.
+  if (!import.meta.env.PROD || inWindowsApp || !('serviceWorker' in navigator))
+    return
 
   let updating = false
   // On the first visit the worker takes over a page that already has the latest version.

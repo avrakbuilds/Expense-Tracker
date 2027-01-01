@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { allowFolder, saveBackup } from '@/lib/backup'
 import { useBackupStatus, useWrite } from '@/lib/queries'
+import { inWindowsApp } from '@/lib/windows-app'
 import { Button } from '@/components/ui/button'
 
 /** Asks for a backup when the last one is old, or when the daily ones have stopped working. */
@@ -23,7 +24,7 @@ export function BackupReminder() {
         {blocked
           ? `Daily backups need your permission to use the folder "${status.folder}" again.`
           : failed
-            ? `The daily backup could not be saved in the folder "${status.folder}". If it was moved, choose it again in Settings.`
+            ? `The daily backup could not be saved in the folder "${status.folder}". ${inWindowsApp ? 'Start the app again.' : 'If it was moved, choose it again in Settings.'}`
             : status.backedUpAt
               ? 'You have not made a backup for more than a week.'
               : 'Your expenses are only on this device, and there is no backup yet.'}

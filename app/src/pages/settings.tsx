@@ -13,6 +13,7 @@ import { useInstall } from '@/lib/install'
 import { CURRENCIES } from '@/lib/money'
 import { useBackupStatus, useSettings, useWrite } from '@/lib/queries'
 import { replaceAll, setDefaultCurrency } from '@/lib/store'
+import { inWindowsApp } from '@/lib/windows-app'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { OptionSelect, PageHeader } from '@/components/controls'
 import { QueryView } from '@/components/states'
@@ -34,7 +35,14 @@ export function SettingsPage() {
           )}
         </QueryView>
         <SaveBackup />
-        {canPickFolder && <DailyBackups />}
+        {inWindowsApp ? (
+          <Section
+            title='Daily backups'
+            description='Saved on each day you use the app, in %LOCALAPPDATA%\Expense Tracker\backups. The last 30 are kept.'
+          />
+        ) : (
+          canPickFolder && <DailyBackups />
+        )}
         <Restore />
         <Install />
       </div>
