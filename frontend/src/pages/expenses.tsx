@@ -167,7 +167,12 @@ export function ExpensesPage() {
               </EmptyState>
             )
           ) : (
-            <div className={cn(expenses.isPlaceholderData && 'opacity-60')}>
+            <div
+              className={cn(
+                'flex flex-col gap-page',
+                expenses.isPlaceholderData && 'opacity-60'
+              )}
+            >
               <ExpenseTable
                 items={items}
                 sort={sort}
@@ -185,7 +190,7 @@ export function ExpensesPage() {
               />
               <nav
                 aria-label='Pages'
-                className='mt-4 flex items-center justify-between text-sm text-muted-foreground'
+                className='flex items-center justify-between text-sm text-muted-foreground'
               >
                 <span>
                   {total} {total === 1 ? 'expense' : 'expenses'}
@@ -309,7 +314,7 @@ function Filters({
   )
 
   return (
-    <div className='mb-4 grid grid-cols-2 gap-2 lg:grid-cols-[1.4fr_1.5fr_1fr_1fr_1fr_auto]'>
+    <div className='grid grid-cols-2 gap-2 lg:grid-cols-[1.4fr_1.5fr_1fr_1fr_1fr_auto]'>
       <Input
         type='search'
         aria-label='Search notes and categories'
@@ -371,7 +376,7 @@ function RowActions({
 }: { expense: Expense } & Omit<RowProps, 'items'>) {
   const name = `${expense.categoryName} expense of ${formatMoney(expense.amount, expense.currency)}`
   return (
-    <span className='flex justify-end'>
+    <span className='flex justify-end gap-2'>
       <Button
         variant='ghost'
         size='icon'
@@ -424,9 +429,9 @@ function ExpenseTable({
   })
 
   return (
-    <div className='hidden rounded-lg border bg-card md:block'>
+    <div className='hidden overflow-hidden rounded-lg border bg-card md:block'>
       <Table>
-        <TableHeader>
+        <TableHeader className='bg-muted'>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id}>
               {group.headers.map(({ id, column, getContext }) => {
@@ -448,7 +453,7 @@ function ExpenseTable({
                       <Button
                         variant='ghost'
                         size='sm'
-                        className={id === 'Amount' ? '-me-3' : '-ms-3'}
+                        className={id === 'Amount' ? '-me-2' : '-ms-2'}
                         onClick={column.getToggleSortingHandler()}
                       >
                         {title}
@@ -507,7 +512,7 @@ function ExpenseCards({ items, onEdit, onDelete }: RowProps) {
   return (
     <ul className='divide-y rounded-lg border bg-card md:hidden'>
       {items.map((e) => (
-        <li key={e.id} className='flex items-center gap-2 py-3 ps-4 pe-1'>
+        <li key={e.id} className='flex items-center gap-2 py-4 ps-4 pe-2'>
           <div className='min-w-0 flex-1 text-sm'>
             <p className='truncate font-medium'>{e.categoryName}</p>
             <p className='truncate text-muted-foreground'>
@@ -518,7 +523,7 @@ function ExpenseCards({ items, onEdit, onDelete }: RowProps) {
             )}
           </div>
           <div className='text-end'>
-            <p className='pe-3 text-sm font-medium tabular-nums'>
+            <p className='pe-2 text-sm font-medium tabular-nums'>
               {formatMoney(e.amount, e.currency)}
             </p>
             <RowActions expense={e} onEdit={onEdit} onDelete={onDelete} />

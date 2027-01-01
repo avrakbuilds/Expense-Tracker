@@ -14,7 +14,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className='flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-14 text-center'>
+    <div className='flex flex-col items-center gap-4 rounded-lg border border-dashed px-page py-12 text-center'>
       <h2 className='font-medium'>{title}</h2>
       <p className='max-w-sm text-sm text-muted-foreground'>{children}</p>
       {action}
@@ -32,7 +32,7 @@ export function ErrorState({
   return (
     <div
       role='alert'
-      className='flex flex-col items-center gap-3 rounded-lg border px-6 py-14 text-center'
+      className='flex flex-col items-center gap-4 rounded-lg border px-page py-12 text-center'
     >
       <CircleAlert aria-hidden className='size-6 text-destructive' />
       <p className='max-w-sm text-sm'>{error.message}</p>
@@ -55,7 +55,7 @@ export function QueryView<T>({
   if (query.error)
     return <ErrorState error={query.error} retry={() => query.refetch()} />
   return (
-    <div role='status' className='space-y-3'>
+    <div role='status' className='space-y-4'>
       <span className='sr-only'>Loading</span>
       <Skeleton className='h-24 w-full' />
       <Skeleton className='h-12 w-full' />

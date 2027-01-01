@@ -34,9 +34,11 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
+    <div className='flex min-h-9 flex-wrap items-center justify-between gap-4'>
       <h1 className='text-2xl font-semibold tracking-tight'>{title}</h1>
-      <div className='flex flex-wrap items-center gap-2'>{children}</div>
+      <div className='flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:grow'>
+        {children}
+      </div>
     </div>
   )
 }
@@ -78,21 +80,26 @@ export function MonthPicker({
   onChange: (month: string) => void
 }) {
   return (
-    <div className='flex items-center rounded-md border bg-card'>
+    <div className='flex h-9 items-center rounded-md border bg-card'>
       <Button
         variant='ghost'
         size='icon'
+        className='h-full'
         aria-label='Previous month'
         onClick={() => onChange(addMonths(month, -1))}
       >
         <ChevronLeft />
       </Button>
-      <span aria-live='polite' className='w-36 text-center text-sm font-medium'>
+      <span
+        aria-live='polite'
+        className='min-w-28 grow text-center text-sm font-medium sm:min-w-36'
+      >
         {formatMonth(month)}
       </span>
       <Button
         variant='ghost'
         size='icon'
+        className='h-full'
         aria-label='Next month'
         onClick={() => onChange(addMonths(month, 1))}
       >

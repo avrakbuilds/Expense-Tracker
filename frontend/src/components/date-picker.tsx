@@ -29,7 +29,7 @@ function Trigger({
       <Button
         type='button'
         variant='outline'
-        className={cn('w-full justify-start px-3 font-normal', className)}
+        className={cn('w-full justify-start font-normal', className)}
         {...props}
       >
         <CalendarDays aria-hidden className='text-muted-foreground' />

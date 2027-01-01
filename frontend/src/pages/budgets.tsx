@@ -9,7 +9,6 @@ import { formatMonth } from '@/lib/dates'
 import { AMOUNT_PATTERN, CURRENCIES, formatMoney } from '@/lib/money'
 import { type Budget, useBudgets, useCategories, useWrite } from '@/lib/queries'
 import { useView } from '@/lib/use-view'
-import { cn } from '@/lib/utils'
 import {
   Field,
   FormError,
@@ -19,6 +18,7 @@ import {
   SubmitButton,
 } from '@/components/controls'
 import { DeleteDialog } from '@/components/delete-dialog'
+import { Meter } from '@/components/meter'
 import { EmptyState, QueryView } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import {
@@ -106,9 +106,9 @@ function BudgetRow({
 }) {
   const left = formatMoney(Math.abs(b.amount - b.spent), b.currency)
   return (
-    <li className='flex items-center gap-2 py-3 ps-4 pe-2'>
+    <li className='flex items-center gap-2 py-4 ps-page pe-2 sm:pe-4'>
       <div className='min-w-0 flex-1 text-sm'>
-        <div className='flex flex-wrap justify-between gap-x-3'>
+        <div className='flex flex-wrap justify-between gap-x-4'>
           <span className='truncate font-medium'>{b.categoryName}</span>
           <span className='tabular-nums'>
             {formatMoney(b.spent, b.currency)}{' '}
@@ -117,28 +117,24 @@ function BudgetRow({
             </span>
           </span>
         </div>
-        <div
+        <Meter
           role='meter'
           aria-label={`${b.categoryName} budget used`}
           aria-valuemin={0}
           aria-valuemax={b.amount}
           aria-valuenow={Math.min(b.spent, b.amount)}
           aria-valuetext={`${formatMoney(b.spent, b.currency)} of ${formatMoney(b.amount, b.currency)}`}
-          className='my-2 h-2 overflow-hidden rounded-full bg-muted'
-        >
-          <div
-            className={cn(
-              'h-full rounded-full',
-              b.status === 'Over'
-                ? 'bg-destructive'
-                : b.status === 'Warning'
-                  ? 'bg-warning'
-                  : 'bg-primary'
-            )}
-            style={{ width: `${Math.min(100, (b.spent / b.amount) * 100)}%` }}
-          />
-        </div>
-        <p className='flex items-center gap-1.5 text-muted-foreground'>
+          percent={(b.spent / b.amount) * 100}
+          className='my-2'
+          fill={
+            b.status === 'Over'
+              ? 'bg-destructive'
+              : b.status === 'Warning'
+                ? 'bg-warning'
+                : 'bg-primary'
+          }
+        />
+        <p className='flex items-center gap-2 text-muted-foreground'>
           {b.status === 'Over' && (
             <CircleAlert aria-hidden className='size-4 text-destructive' />
           )}
@@ -248,7 +244,7 @@ function BudgetDialog({
                 )}
               />
             )}
-            <div className='grid grid-cols-[1fr_7rem] gap-3'>
+            <div className='grid grid-cols-[1fr_7rem] gap-4'>
               <Field
                 name='amount'
                 label='Monthly limit'

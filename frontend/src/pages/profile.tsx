@@ -36,7 +36,7 @@ export function ProfilePage() {
   const { data: me } = useMe()
   if (me?.desktop)
     return (
-      <div className='max-w-3xl'>
+      <div className='flex max-w-3xl flex-col gap-page'>
         <PageHeader title='Settings' />
         <div className='divide-y rounded-lg border bg-card'>
           <DefaultCurrency value={me.defaultCurrency ?? AUTOMATIC} />
@@ -46,7 +46,7 @@ export function ProfilePage() {
       </div>
     )
   return (
-    <div className='max-w-3xl'>
+    <div className='flex max-w-3xl flex-col gap-page'>
       <PageHeader title='Profile' />
       <div className='divide-y rounded-lg border bg-card'>
         {me && <Username current={me.username} />}
@@ -75,7 +75,7 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section className='grid gap-4 p-5 sm:grid-cols-2 sm:gap-8'>
+    <section className='grid gap-page p-page sm:grid-cols-2'>
       <div>
         <h2 className='text-sm font-medium'>{title}</h2>
         <p className='mt-1 text-sm text-muted-foreground'>{description}</p>

@@ -51,7 +51,7 @@ export function CategoriesPage() {
               {list.map((c) => (
                 <li
                   key={c.id}
-                  className='flex items-center gap-2 py-2 ps-4 pe-2'
+                  className='flex items-center gap-2 py-2 ps-page pe-2 sm:pe-4'
                 >
                   <span className='min-w-0 flex-1 truncate text-sm font-medium'>
                     {c.name}

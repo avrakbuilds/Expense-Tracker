@@ -23,9 +23,9 @@ const email = z.email('Enter a valid email address.')
 function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className='flex min-h-svh flex-col overflow-hidden'>
-      <div className='grid flex-1 items-center justify-items-center gap-12 px-4 py-8 lg:grid-cols-[1fr_26rem_1fr]'>
+      <div className='grid flex-1 items-center justify-items-center gap-12 p-page lg:grid-cols-[1fr_26rem_1fr]'>
         <Receipt className='hidden w-full max-w-72 -rotate-3 justify-self-end lg:block' />
-        <main className='flex w-full max-w-[26rem] flex-col gap-6 rounded-xl border bg-card p-6 sm:p-8'>
+        <main className='flex w-full max-w-[26rem] flex-col gap-page rounded-lg border bg-card p-page'>
           <Brand />
           <h1 className='text-2xl font-semibold tracking-tight'>{title}</h1>
           {children}

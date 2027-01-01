@@ -42,7 +42,7 @@ const NAV = [
 export function Brand() {
   return (
     <span className='flex items-center gap-2 font-semibold tracking-tight'>
-      <span className='flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground'>
+      <span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground'>
         <ChartColumn aria-hidden className='size-4' />
       </span>
       <span className='group-data-[collapsible=icon]:hidden'>
@@ -79,18 +79,21 @@ export function AppLayout() {
     )
 
   return (
-    <SidebarProvider defaultOpen={getCookie('sidebar_state') !== 'false'}>
+    <SidebarProvider
+      className='bg-sidebar'
+      defaultOpen={getCookie('sidebar_state') !== 'false'}
+    >
       <SkipToMain />
       <AppSidebar user={me.data} />
       <SidebarInset>
-        <header className='sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background px-4'>
-          <SidebarTrigger className='size-9' />
+        <header className='sticky top-0 z-40 flex h-14 items-center justify-between bg-sidebar px-page'>
+          <SidebarTrigger className='-ms-2 size-9' />
           <ThemeSwitch />
         </header>
         <main
           id='content'
           tabIndex={-1}
-          className='mx-auto w-full max-w-6xl p-4 outline-none sm:p-6'
+          className='mx-auto flex w-full max-w-6xl flex-col gap-page p-page outline-none'
         >
           <Outlet />
         </main>
@@ -110,8 +113,8 @@ function AppSidebar({ user }: { user: User }) {
   })
 
   return (
-    <Sidebar collapsible='icon'>
-      <SidebarHeader className='h-14 justify-center px-2.5'>
+    <Sidebar collapsible='icon' className='border-e-0!'>
+      <SidebarHeader className='h-14 justify-center'>
         <Brand />
       </SidebarHeader>
       <SidebarContent>
@@ -159,9 +162,7 @@ function AppSidebar({ user }: { user: User }) {
                       <span className='truncate font-medium'>
                         {user.username}
                       </span>
-                      <span className='text-xs text-muted-foreground'>
-                        Profile
-                      </span>
+                      <span className='text-xs opacity-80'>Profile</span>
                     </span>
                   </>
                 )}

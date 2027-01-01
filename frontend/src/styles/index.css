@@ -12,6 +12,14 @@
   body {
     @apply min-h-svh bg-background text-foreground antialiased;
   }
+  html {
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { CircleAlert, Plus, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -15,6 +16,7 @@ import { formatMoney, percentChange } from '@/lib/money'
 import { type Dashboard, useBudgets, useDashboard } from '@/lib/queries'
 import { useView } from '@/lib/use-view'
 import { MonthPicker, OptionSelect, PageHeader } from '@/components/controls'
+import { Meter } from '@/components/meter'
 import { EmptyState, ErrorState, QueryView } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -60,7 +62,7 @@ export function DashboardPage() {
       ) : (
         <QueryView query={dashboard}>
           {(data) => (
-            <div className='grid gap-4 lg:grid-cols-5'>
+            <div className='grid gap-page lg:grid-cols-5'>
               <Total data={data} month={month} currency={currency!} />
               <BudgetAlerts month={month} currency={currency!} />
               <CategorySplit data={data} month={month} currency={currency!} />
@@ -80,20 +82,20 @@ type Props = { data: Dashboard; month: string; currency: string }
 function Total({ data, month, currency }: Props) {
   const change = percentChange(data.total, data.previousTotal)
   return (
-    <Card className='lg:col-span-3'>
+    <Card className='justify-between border-feature bg-feature text-feature-foreground lg:col-span-2'>
       <CardHeader>
-        <CardTitle className='text-sm font-medium text-muted-foreground'>
+        <CardTitle className='text-base'>
           Spent in {formatMonth(month)}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <p
           data-testid='month-total'
-          className='text-4xl font-semibold tracking-tight break-words sm:text-5xl'
+          className='text-4xl font-semibold tracking-tight break-words sm:text-5xl lg:text-4xl xl:text-5xl'
         >
           {formatMoney(data.total, currency)}
         </p>
-        <p className='mt-2 text-sm text-muted-foreground'>
+        <p className='mt-2 text-sm opacity-90'>
           {data.count} {data.count === 1 ? 'expense' : 'expenses'}
           {change !== null &&
             (change === 0
@@ -108,7 +110,7 @@ function Total({ data, month, currency }: Props) {
 function BudgetAlerts({ month, currency }: Omit<Props, 'data'>) {
   const budgets = useBudgets(month)
   return (
-    <Card className='lg:col-span-2'>
+    <Card className='lg:col-span-3'>
       <CardHeader>
         <CardTitle className='text-base'>Budgets</CardTitle>
       </CardHeader>
@@ -118,18 +120,18 @@ function BudgetAlerts({ month, currency }: Omit<Props, 'data'>) {
             const mine = all.filter((b) => b.currency === currency)
             const alerts = mine.filter((b) => b.status !== 'Ok')
             return (
-              <div className='space-y-3 text-sm'>
+              <div className='space-y-4 text-sm'>
                 {alerts.map((b) => (
-                  <p key={b.id} className='flex items-start gap-2'>
+                  <p key={b.id} className='flex gap-2'>
                     {b.status === 'Over' ? (
                       <CircleAlert
                         aria-hidden
-                        className='mt-0.5 size-4 shrink-0 text-destructive'
+                        className='h-5 w-4 shrink-0 text-destructive'
                       />
                     ) : (
                       <TriangleAlert
                         aria-hidden
-                        className='mt-0.5 size-4 shrink-0 text-warning'
+                        className='h-5 w-4 shrink-0 text-warning'
                       />
                     )}
                     <span>
@@ -162,7 +164,6 @@ function BudgetAlerts({ month, currency }: Omit<Props, 'data'>) {
 }
 
 function CategorySplit({ data, month, currency }: Props) {
-  const largest = data.byCategory[0]?.total ?? 0
   return (
     <Card className='lg:col-span-2'>
       <CardHeader>
@@ -177,7 +178,7 @@ function CategorySplit({ data, month, currency }: Props) {
           <ul className='space-y-4'>
             {data.byCategory.map((c) => (
               <li key={c.categoryId} className='text-sm'>
-                <div className='mb-1.5 flex justify-between gap-3'>
+                <div className='mb-2 flex justify-between gap-4'>
                   <span className='truncate'>{c.name}</span>
                   <span className='shrink-0 tabular-nums'>
                     {formatMoney(c.total, currency)}
@@ -186,11 +187,7 @@ function CategorySplit({ data, month, currency }: Props) {
                     </span>
                   </span>
                 </div>
-                <div
-                  aria-hidden
-                  className='h-2 min-w-1 rounded-e-sm bg-primary'
-                  style={{ width: `${(c.total / largest) * 100}%` }}
-                />
+                <Meter aria-hidden percent={(c.total / data.total) * 100} />
               </li>
             ))}
           </ul>
@@ -200,7 +197,8 @@ function CategorySplit({ data, month, currency }: Props) {
   )
 }
 
-function Trend({ data, currency }: Omit<Props, 'month'>) {
+// Opening a dialog re-renders the page, and drawing the chart again would hold up its animation.
+const Trend = memo(function Trend({ data, currency }: Omit<Props, 'month'>) {
   const tick = { fill: 'var(--muted-foreground)', fontSize: 12 }
   return (
     <Card className='lg:col-span-3'>
@@ -244,11 +242,21 @@ function Trend({ data, currency }: Omit<Props, 'month'>) {
               />
               <Bar
                 dataKey='total'
-                fill='var(--primary)'
                 radius={[4, 4, 0, 0]}
                 maxBarSize={24}
                 isAnimationActive={false}
-              />
+              >
+                {data.trend.map((t, i) => (
+                  <Cell
+                    key={t.month}
+                    fill={
+                      i === data.trend.length - 1
+                        ? 'var(--primary)'
+                        : 'var(--chart-past)'
+                    }
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -266,4 +274,4 @@ function Trend({ data, currency }: Omit<Props, 'month'>) {
       </CardContent>
     </Card>
   )
-}
+})

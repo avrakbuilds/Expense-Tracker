@@ -119,7 +119,7 @@ function ExpenseForm({
     <Form {...form}>
       <form onSubmit={submit} noValidate className='grid gap-4'>
         <FormError />
-        <div className='grid grid-cols-[1fr_7rem] gap-3'>
+        <div className='grid grid-cols-[1fr_7rem] gap-4'>
           <Field
             name='amount'
             label='Amount'
@@ -156,7 +156,7 @@ function ExpenseForm({
             />
           )}
         />
-        <div className='grid gap-4 sm:grid-cols-2 sm:gap-3'>
+        <div className='grid gap-4 sm:grid-cols-2'>
           <Field
             name='date'
             label='Date'
