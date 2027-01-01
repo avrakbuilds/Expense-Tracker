@@ -6,7 +6,7 @@ import { buildReport } from './report'
 const spend = (amount: number, currency: string, date: string, categoryId: string, note: string | null = null) =>
   ({ id: `${date}${categoryId}${currency}`, amount, currency, date, categoryId, note, paymentMethod: 'Upi' as const, createdAt: 0 }) // prettier-ignore
 
-/** The same spending as the API's report test, so the figures match the earlier version. */
+/** The same spending as the earlier version's test, so the figures match. */
 export const sample: Data = {
   defaultCurrency: null,
   categories: [

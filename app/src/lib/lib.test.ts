@@ -28,7 +28,7 @@ describe('dates', () => {
     expect(addMonths('2026-01', -1)).toBe('2025-12')
   })
 
-  it('rejects months typed into the address bar that the API would refuse', () => {
+  it('rejects months typed into the address bar that are not real', () => {
     expect(['2026-12', '2026-13', '1900-01', 'x', null].map(isMonth)).toEqual([
       true, false, false, false, false,
     ]) // prettier-ignore

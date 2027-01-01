@@ -16,7 +16,7 @@ import {
 } from './data'
 import { toBackup } from './store'
 
-// The same cases as the API's tests, so the figures match the earlier version of the app.
+// The same cases as the earlier version's tests, so the figures match.
 
 const CATEGORIES = ['Groceries', 'Transport'].map((name) => ({
   id: name.toLowerCase(),
