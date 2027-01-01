@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="backend/ExpenseTracker.Api/ExpenseTracker.Api.csproj" />
   <Project Path="backend/ExpenseTracker.Tests/ExpenseTracker.Tests.csproj" />
+  <Project Path="desktop/ExpenseTracker.Desktop/ExpenseTracker.Desktop.csproj" />
 </Solution>

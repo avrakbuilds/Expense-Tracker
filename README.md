@@ -4,6 +4,7 @@ Record spending, set monthly budgets per category, and see where the money goes.
 
 - `backend/`: ASP.NET Core 10 API, EF Core, SQL Server
 - `frontend/`: React, Vite, Tailwind, shadcn/ui (based on [shadcn-admin](https://github.com/satnaing/shadcn-admin), MIT)
+- `desktop/`: Windows app that runs the same API and screens offline, with a SQLite file
 - `docs/`: design
 
 ## Run it
@@ -31,6 +32,25 @@ For another SQL Server, keep the connection string out of the repository:
 dotnet user-secrets --project backend/ExpenseTracker.Api set "ConnectionStrings:Default" "<connection string>"
 ```
 
+## Desktop app
+
+Works offline, without a login. To install or update it, with the .NET 10 SDK and Node 24:
+
+```
+powershell -ExecutionPolicy Bypass -File desktop/install.ps1
+```
+
+Then open *Expense Tracker* from the Start menu. The data and daily backups are in `%LOCALAPPDATA%\Expense Tracker`, which installing does not touch. They are not encrypted, so anyone who can use your Windows account can read them. Set `ET_DATA` to another folder to try things without touching your data.
+
+## Change the database
+
+The website and the desktop app each have their own migrations, so a change to an entity needs both:
+
+```
+dotnet ef migrations add <Name> --project backend/ExpenseTracker.Api --context AppDbContext -o Data/Migrations
+dotnet ef migrations add <Name> --project backend/ExpenseTracker.Api --context DesktopDbContext -o Data/DesktopMigrations
+```
+
 ## Test it
 
 | What | Command | Needs |
@@ -45,6 +65,8 @@ Without Docker, in PowerShell:
 $env:ET_TEST_SQL = 'Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True'
 dotnet test
 ```
+
+Set it to `sqlite` to run the same tests on the desktop app's database.
 
 Before a release, also run `dotnet list package --vulnerable --include-transitive` and `npm audit`.
 
@@ -63,7 +85,7 @@ Before a release, also run `dotnet list package --vulnerable --include-transitiv
    | `AllowedHosts` | the site's host name |
    | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` on Linux, so HTTPS and per-address rate limits work behind the proxy |
 
-5. Update the database before each release. Production does not do this by itself: `dotnet ef migrations script --idempotent --project backend/ExpenseTracker.Api -o migrate.sql`, then run the script.
+5. Update the database before each release. Production does not do this by itself: `dotnet ef migrations script --idempotent --context AppDbContext --project backend/ExpenseTracker.Api -o migrate.sql`, then run the script.
 6. Deploy the `publish` folder, turn on *HTTPS only*, and point the health check at `/health/ready`.
 
 Rate limits are counted per instance, so they loosen if you scale out.
