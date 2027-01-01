@@ -62,7 +62,7 @@ export function DashboardPage() {
       ) : (
         <QueryView query={dashboard}>
           {(data) => (
-            <div className='grid gap-page lg:grid-cols-5'>
+            <div className='grid gap-page min-[56rem]:grid-cols-2 lg:grid-cols-5'>
               <Total data={data} month={month} currency={currency!} />
               <BudgetAlerts month={month} currency={currency!} />
               <CategorySplit data={data} month={month} currency={currency!} />
@@ -82,7 +82,7 @@ type Props = { data: Dashboard; month: string; currency: string }
 function Total({ data, month, currency }: Props) {
   const change = percentChange(data.total, data.previousTotal)
   return (
-    <Card className='justify-between border-feature bg-feature text-feature-foreground lg:col-span-2'>
+    <Card className='justify-between bg-muted sm:border-feature sm:bg-feature sm:text-feature-foreground lg:col-span-2'>
       <CardHeader>
         <CardTitle className='text-base'>
           Spent in {formatMonth(month)}
@@ -165,7 +165,7 @@ function BudgetAlerts({ month, currency }: Omit<Props, 'data'>) {
 
 function CategorySplit({ data, month, currency }: Props) {
   return (
-    <Card className='lg:col-span-2'>
+    <Card className='min-[56rem]:col-span-2'>
       <CardHeader>
         <CardTitle className='text-base'>By category</CardTitle>
       </CardHeader>
@@ -201,7 +201,7 @@ function CategorySplit({ data, month, currency }: Props) {
 const Trend = memo(function Trend({ data, currency }: Omit<Props, 'month'>) {
   const tick = { fill: 'var(--muted-foreground)', fontSize: 12 }
   return (
-    <Card className='lg:col-span-3'>
+    <Card className='min-[56rem]:col-span-2 lg:col-span-3'>
       <CardHeader>
         <CardTitle className='text-base'>Last 6 months</CardTitle>
       </CardHeader>
