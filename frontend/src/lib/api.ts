@@ -26,7 +26,8 @@ export async function api<T = void>(
   { method = 'GET', body }: Options = {}
 ): Promise<T> {
   const headers: Record<string, string> = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const file = body instanceof Blob
+  if (body !== undefined && !file) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') {
     // Fetched for every write: a cached token breaks when another tab signs in or out.
     const { token } = await api<{ token: string }>('/auth/antiforgery')
@@ -38,7 +39,7 @@ export async function api<T = void>(
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || file ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(

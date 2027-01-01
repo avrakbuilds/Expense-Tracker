@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -34,6 +34,17 @@ const AUTOMATIC = 'automatic'
 
 export function ProfilePage() {
   const { data: me } = useMe()
+  if (me?.desktop)
+    return (
+      <div className='max-w-3xl'>
+        <PageHeader title='Settings' />
+        <div className='divide-y rounded-lg border bg-card'>
+          <DefaultCurrency value={me.defaultCurrency ?? AUTOMATIC} />
+          <Backup />
+          <Restore />
+        </div>
+      </div>
+    )
   return (
     <div className='max-w-3xl'>
       <PageHeader title='Profile' />
@@ -145,6 +156,82 @@ function DefaultCurrency({ value }: { value: string }) {
           { value: AUTOMATIC, label: 'The one I use most' },
           ...CURRENCIES.map((c) => ({ value: c, label: c })),
         ]}
+      />
+    </Section>
+  )
+}
+
+function Backup() {
+  const open = useMutation({
+    mutationFn: () => api('/desktop/backup-folder', { method: 'POST' }),
+    onError: (error) => toast.error(error.message),
+  })
+  return (
+    <Section
+      title='Backup'
+      description='The app saves a backup on this computer every day and keeps the last 30. Save a copy to another drive now and then, in case this computer breaks.'
+    >
+      <div className='flex flex-wrap gap-2'>
+        <Button variant='outline' asChild>
+          <a href='/api/desktop/backup' download>
+            Save a copy
+          </a>
+        </Button>
+        <Button
+          variant='outline'
+          disabled={open.isPending}
+          onClick={() => open.mutate()}
+        >
+          Open daily backups
+        </Button>
+      </div>
+    </Section>
+  )
+}
+
+function Restore() {
+  const client = useQueryClient()
+  const input = useRef<HTMLInputElement>(null)
+  const [file, setFile] = useState<File>()
+  const restore = useMutation({
+    mutationFn: (body: File) =>
+      api('/desktop/restore', { method: 'POST', body }),
+    onSuccess: async () => {
+      await client.invalidateQueries()
+      toast.success('Backup restored')
+    },
+    onError: (error) => toast.error(error.message),
+    onSettled: () => setFile(undefined),
+  })
+  return (
+    <Section
+      title='Restore'
+      description='Replaces everything in the app with a backup. What you have now is saved in the backups folder first.'
+    >
+      <Button variant='outline' onClick={() => input.current?.click()}>
+        Choose a backup
+      </Button>
+      <input
+        ref={input}
+        type='file'
+        accept='.db'
+        hidden
+        aria-label='Backup file'
+        onChange={(event) => {
+          setFile(event.target.files?.[0])
+          // Lets the same file be chosen again.
+          event.target.value = ''
+        }}
+      />
+      <ConfirmDialog
+        open={!!file}
+        onOpenChange={(open) => !open && setFile(undefined)}
+        title='Restore this backup?'
+        desc={`All expenses, categories and budgets are replaced with the ones in ${file?.name}.`}
+        confirmText='Restore'
+        destructive
+        isLoading={restore.isPending}
+        handleConfirm={() => file && restore.mutate(file)}
       />
     </Section>
   )

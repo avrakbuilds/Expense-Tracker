@@ -11,6 +11,8 @@ export type User = {
   username: string
   email: string
   defaultCurrency: string | null
+  /** The desktop app has one user, without an account or password. */
+  desktop: boolean
 }
 export type Category = { id: string; name: string; expenseCount: number }
 export type PaymentMethod =

@@ -4,6 +4,7 @@ import {
   LogOut,
   PiggyBank,
   ReceiptText,
+  Settings,
   Tags,
   UserRound,
 } from 'lucide-react'
@@ -12,7 +13,7 @@ import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { api } from '@/lib/api'
 import { getCookie } from '@/lib/cookies'
-import { useMe, useSignedOut } from '@/lib/queries'
+import { type User, useMe, useSignedOut } from '@/lib/queries'
 import { SkipToMain } from '@/components/skip-to-main'
 import { ErrorState } from '@/components/states'
 import { ThemeSwitch } from '@/components/theme-switch'
@@ -80,7 +81,7 @@ export function AppLayout() {
   return (
     <SidebarProvider defaultOpen={getCookie('sidebar_state') !== 'false'}>
       <SkipToMain />
-      <AppSidebar username={me.data.username} />
+      <AppSidebar user={me.data} />
       <SidebarInset>
         <header className='sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background px-4'>
           <SidebarTrigger className='size-9' />
@@ -98,7 +99,7 @@ export function AppLayout() {
   )
 }
 
-function AppSidebar({ username }: { username: string }) {
+function AppSidebar({ user }: { user: User }) {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
   const signedOut = useSignedOut()
@@ -141,30 +142,45 @@ function AppSidebar({ username }: { username: string }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              tooltip='Profile'
+              tooltip={user.desktop ? 'Settings' : 'Profile'}
               isActive={pathname === '/profile'}
-              className='h-12'
+              className={user.desktop ? 'max-md:h-11' : 'h-12'}
             >
               <NavLink to='/profile' onClick={() => setOpenMobile(false)}>
-                <UserRound aria-hidden />
-                <span className='grid leading-tight'>
-                  <span className='truncate font-medium'>{username}</span>
-                  <span className='text-xs text-muted-foreground'>Profile</span>
-                </span>
+                {user.desktop ? (
+                  <>
+                    <Settings aria-hidden />
+                    <span>Settings</span>
+                  </>
+                ) : (
+                  <>
+                    <UserRound aria-hidden />
+                    <span className='grid leading-tight'>
+                      <span className='truncate font-medium'>
+                        {user.username}
+                      </span>
+                      <span className='text-xs text-muted-foreground'>
+                        Profile
+                      </span>
+                    </span>
+                  </>
+                )}
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip='Log out'
-              className='max-md:h-11'
-              disabled={logout.isPending}
-              onClick={() => logout.mutate()}
-            >
-              <LogOut aria-hidden />
-              <span>Log out</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {!user.desktop && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip='Log out'
+                className='max-md:h-11'
+                disabled={logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                <LogOut aria-hidden />
+                <span>Log out</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
